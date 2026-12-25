@@ -1,0 +1,36 @@
+{
+  "name": "memorise",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:android": "tsc --noEmit && vite build --mode android",
+    "preview": "vite preview",
+    "icons": "node scripts/make-icons.mjs",
+    "sample": "node scripts/make-sample.mjs",
+    "android:sync": "npm run build:android && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "fflate": "^0.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

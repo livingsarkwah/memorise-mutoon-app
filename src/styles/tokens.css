@@ -1,0 +1,83 @@
+/*
+ * Colours and type from the design. Every component uses these variables,
+ * so light and dark mode are just two sets of values.
+ */
+:root {
+  /* Space under the status bar / above the gesture bar. Capacitor sets the
+     --safe-area-* variables in the Android app; browsers use env(). */
+  --inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+
+  --font-body: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+
+  --gold: #F2B632;
+  --player-bg: #12302E;
+  --player-panel: #0C2220;
+  --player-card: #1D423F;
+  --player-track: #2E4D4A;
+  --player-text: #F2F5F1;
+  --player-muted: #9FC6BF;
+  --player-soft: #C9DEDA;
+  --player-faded: #6F918C;
+}
+
+:root,
+[data-theme='light'] {
+  --bg: #F2F5F1;
+  --text: #12302E;
+  --muted: #4A6361;
+  --body: #2E4A47;
+  --card: #FFFFFF;
+  --line: #E3EAE6;
+  --border: #DCE5E0;
+  --accent: #1F7A6D;
+  --accent-soft: #D9ECE7;
+  --positive: #1F6B5F;
+  --danger: #9B2C2C;
+  --toggle-off: #C9D6D1;
+  --dashed: #9DB5AF;
+  --hero: #12302E;
+  --streak-bg: #FFF1CC;
+  --streak-text: #6B4A00;
+  --streak-icon: #B87800;
+  --amber-soft: #FBE9B9;
+  --amber-text: #8A5D00;
+  --bar: #9DCBC2;
+  --bar-empty: #C9D6D1;
+  --badge-bg: #12302E;
+  --sheet-bg: #F2F5F1;
+  --sheet-handle: #B8C8C2;
+  --button-bg: #12302E;
+  --button-text: #FFFFFF;
+}
+
+[data-theme='dark'] {
+  --bg: #0B1816;
+  --text: #E6F0ED;
+  --muted: #9FB8B3;
+  --body: #C4D8D4;
+  --card: #13292A;
+  --line: #243F3C;
+  --border: #243F3C;
+  --accent: #4FBFAA;
+  --accent-soft: #1D423F;
+  --positive: #6FD6C2;
+  --danger: #F28B8B;
+  --toggle-off: #35504C;
+  --dashed: #3E5A56;
+  --hero: #1F4A46;
+  --streak-bg: #3A2E0F;
+  --streak-text: #F7D88A;
+  --streak-icon: #F2C65A;
+  --amber-soft: #3A2E0F;
+  --amber-text: #F2C65A;
+  --bar: #2E7D71;
+  --bar-empty: #35504C;
+  --badge-bg: #4FBFAA;
+  --sheet-bg: #0F2220;
+  --sheet-handle: #3E5A56;
+  --button-bg: #4FBFAA;
+  --button-text: #0B1816;
+}

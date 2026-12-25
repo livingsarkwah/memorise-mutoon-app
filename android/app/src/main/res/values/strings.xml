@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Memorise</string>
+    <string name="title_activity_main">Memorise</string>
+    <string name="package_name">app.memorise.mutoon</string>
+    <string name="custom_url_scheme">app.memorise.mutoon</string>
+</resources>
