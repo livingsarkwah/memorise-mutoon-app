@@ -299,12 +299,14 @@ After changing files in `public/sw.js` or anything cached, bump `VERSION` in it.
 
 ## Icons
 
-The favicon and PWA icons in `public/icons/` come from the brand kit
-(`apple-touch-icon.png` is its maskable icon at 180 px).
+These come straight from the brand kit: the favicon and PWA icons in `public/icons/`
+(`apple-touch-icon.png` is the maskable icon at 180 px), and the Android
+`ic_launcher.png` and `ic_launcher_round.png`.
 
-`npm run icons` redraws the Android icons and launch screens from one SVG in
-`scripts/make-icons.mjs`, which still has the previous artwork. It uses Playwright's Chromium, which isn't
-a project dependency: run `npx playwright install chromium` first if needed.
+`npm run icons` draws the other Android artwork with `scripts/make-icons.mjs`: the
+adaptive icon layers, the notification icon and the launch screens. It uses
+Playwright's Chromium, which isn't a project dependency: run
+`npx playwright install chromium` first if needed.
 
 ## Background playback
 

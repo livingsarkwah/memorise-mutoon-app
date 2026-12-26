@@ -1,42 +1,48 @@
 /**
- * Draws the Android app's icon once (as SVG) and renders every size it needs.
- * Run it after changing the icon:  npm run icons
+ * Draws the Android artwork the brand kit has no ready-made sizes for: the
+ * adaptive icon layers, the notification icon and the launch screens.
+ * Run it after changing the mark:  npm run icons
  *
- * The PWA icons in public/icons/ come from the brand kit, not from here.
+ * Copied from the brand kit, not drawn here: the PWA icons in public/icons/,
+ * and ic_launcher.png and ic_launcher_round.png in the mipmap folders.
  *
  * Needs Playwright's Chromium (`npx playwright install chromium` if missing).
  * It is a one-off design tool, so it is not a project dependency.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const TEAL = '#12302E';
-const GOLD = '#F2B632';
-const GOLD_LIGHT = '#F7CF70';
+const INK = '#12302E';
+const DAWN = '#F2F5F1';
+const SUNRISE = '#F2B632';
 
-/** The mark: an open book with two sound arcs, drawn in a 512 box. */
-const mark = (color1 = GOLD, color2 = GOLD_LIGHT) => `
-  <path d="M256 196 C214 168 158 160 112 170 V352 C158 342 214 350 256 378 Z" fill="${color1}"/>
-  <path d="M256 196 C298 168 354 160 400 170 V352 C354 342 298 350 256 378 Z" fill="${color2}"/>
-  <path d="M222 132 a48 48 0 0 1 68 0" fill="none" stroke="${color1}" stroke-width="16" stroke-linecap="round"/>
-  <path d="M196 104 a84 84 0 0 1 120 0" fill="none" stroke="${color1}" stroke-width="16" stroke-linecap="round" opacity=".6"/>`;
+/** The sun in a 100 box, the same drawing as src/components/brand/SunMark.tsx. */
+const mark = ({ lit = 4, base = DAWN } = {}) =>
+  Array.from({ length: 12 }, (_, i) => {
+    const outer = i < lit ? 47 : 42;
+    return `<rect x="45.5" y="${50 - outer}" width="9" height="${outer - 27}" rx="1.6" fill="${i < lit ? SUNRISE : base}" transform="rotate(${30 * i} 50 50)"/>`;
+  }).join('');
 
-/** scale < 1 leaves padding around the mark (maskable / adaptive icons crop the edges). */
-const icon = ({ bg = TEAL, radius = 0, scale = 1, color1, color2 } = {}) => `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  ${bg ? `<rect width="512" height="512" rx="${radius}" fill="${bg}"/>` : ''}
-  <g transform="translate(256 256) scale(${scale}) translate(-256 -246)">${mark(color1, color2)}</g>
-</svg>`;
+/** Adaptive icon layer: 108dp, with the mark inside the 66dp safe zone, placed as in the brand kit. */
+const layer = (rays) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432"><g transform="translate(82.72 82.72) scale(2.6655)">${rays}</g></svg>`;
+
+/** Notification icon: one flat colour on transparent, as Android requires. */
+const notification = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 5 90 90">${mark({ lit: 0, base: '#fff' })}</svg>`;
+
+/** The brand kit's stacked logo (mark above the name), drawn in a 190.2 x 158.4 box. */
+const lockup = readFileSync(new URL('./lockup-stacked-ondark.svg', import.meta.url), 'utf8')
+  .replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');
 
 const splash = (w, h) => {
-  const size = Math.min(w, h) * 0.32;
+  const scale = (Math.min(w, h) * 0.5) / 190.2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">
-    <rect width="${w}" height="${h}" fill="${TEAL}"/>
-    <g transform="translate(${(w - size) / 2} ${(h - size) / 2}) scale(${size / 512})">${mark()}</g>
+    <rect width="${w}" height="${h}" fill="${INK}"/>
+    <g transform="translate(${(w - 190.2 * scale) / 2} ${(h - 158.4 * scale) / 2}) scale(${scale})">${lockup}</g>
   </svg>`;
 };
 
@@ -45,12 +51,10 @@ const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 
 const jobs = [];
 for (const [d, k] of Object.entries(densities)) {
-  jobs.push([`${RES}/mipmap-${d}/ic_launcher.png`, 48 * k, icon({ radius: 96, scale: 0.85 })]);
-  jobs.push([`${RES}/mipmap-${d}/ic_launcher_round.png`, 48 * k, icon({ radius: 256, scale: 0.78 })]);
-  // Adaptive icon foreground: 108dp, with the mark inside the 66dp safe zone.
-  jobs.push([`${RES}/mipmap-${d}/ic_launcher_foreground.png`, 108 * k, icon({ bg: null, scale: 0.55 })]);
-  // Notification icon: white on transparent, as Android requires.
-  jobs.push([`${RES}/drawable-${d}/ic_stat_memorise.png`, 24 * k, icon({ bg: null, scale: 1.1, color1: '#fff', color2: '#fff' })]);
+  jobs.push([`${RES}/mipmap-${d}/ic_launcher_foreground.png`, 108 * k, layer(mark())]);
+  // Android 13+ "themed icons" colour this layer themselves.
+  jobs.push([`${RES}/mipmap-${d}/ic_launcher_monochrome.png`, 108 * k, layer(mark({ lit: 0, base: '#000' }))]);
+  jobs.push([`${RES}/drawable-${d}/ic_stat_memorise.png`, 24 * k, notification]);
 }
 const splashSizes = {
   mdpi: [320, 480], hdpi: [480, 800], xhdpi: [720, 1280], xxhdpi: [960, 1600], xxxhdpi: [1280, 1920],
