@@ -1,6 +1,8 @@
 import { pickAndImportZip } from '../actions';
 import { Progress } from '../components/Bits';
+import { SunMark } from '../components/brand/SunMark';
 import { TextMark, useMemorised } from '../components/brand/TextMark';
+import { Wordmark } from '../components/brand/Wordmark';
 import { FlameIcon, PlayIcon, PlusIcon, UploadIcon } from '../components/Icons';
 import { isNew, refreshOnline, useCatalog } from '../data/catalog';
 import { flattenVerses } from '../data/flatten';
@@ -24,6 +26,8 @@ export function Home({ texts }: { texts: TextPackage[] }) {
 
   return (
     <div className="page">
+      {/* Phones only: wide screens have the logo in the sidebar. */}
+      <div className="home-brand"><SunMark size={28} base="var(--mark-base)" /><Wordmark size={24} /></div>
       <header className="home-head">
         <div>
           <div style={{ fontSize: 14, color: 'var(--muted)' }}>{weekday} {partOfDay()}</div>

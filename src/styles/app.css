@@ -91,6 +91,7 @@ h1, h2 { margin: 0; font-family: var(--font-display); }
 }
 
 /* ---------- home ---------- */
+.home-brand { display: flex; align-items: center; gap: 10px; }
 .home-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .home-head .page-title { margin-top: 2px; }
 .streak-pill {
@@ -136,6 +137,7 @@ h1, h2 { margin: 0; font-family: var(--font-display); }
 .text-card.import .name { font-size: 15px; }
 
 @media (min-width: 900px) {
+  .home-brand { display: none; }
   .continue { padding: 28px; }
   .continue .verse { font-size: 34px; }
   .week-card { display: block; }
