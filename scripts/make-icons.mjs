@@ -1,11 +1,13 @@
 /**
- * Draws the app icon once (as SVG) and renders every size the PWA and the
- * Android app need. Run it after changing the icon:  npm run icons
+ * Draws the Android app's icon once (as SVG) and renders every size it needs.
+ * Run it after changing the icon:  npm run icons
+ *
+ * The PWA icons in public/icons/ come from the brand kit, not from here.
  *
  * Needs Playwright's Chromium (`npx playwright install chromium` if missing).
  * It is a one-off design tool, so it is not a project dependency.
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
@@ -41,13 +43,7 @@ const splash = (w, h) => {
 const RES = 'android/app/src/main/res';
 const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 
-const jobs = [
-  ['public/icons/icon.svg', null, icon({ radius: 112 })],
-  ['public/icons/icon-192.png', 192, icon({ radius: 42 })],
-  ['public/icons/icon-512.png', 512, icon({ radius: 112 })],
-  ['public/icons/icon-maskable-512.png', 512, icon({ scale: 0.72 })],
-  ['public/icons/apple-touch-icon.png', 180, icon({ scale: 0.85 })],
-];
+const jobs = [];
 for (const [d, k] of Object.entries(densities)) {
   jobs.push([`${RES}/mipmap-${d}/ic_launcher.png`, 48 * k, icon({ radius: 96, scale: 0.85 })]);
   jobs.push([`${RES}/mipmap-${d}/ic_launcher_round.png`, 48 * k, icon({ radius: 256, scale: 0.78 })]);
@@ -69,7 +65,6 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [file, size, svg] of jobs) {
   mkdirSync(dirname(file), { recursive: true });
-  if (!size) { writeFileSync(file, svg.trim() + '\n'); continue; }
   const [w, h] = Array.isArray(size) ? size : [size, size];
   await page.setViewportSize({ width: w, height: h });
   await page.setContent(`<style>*{margin:0}svg{display:block;width:${w}px;height:${h}px}</style>${svg}`);
