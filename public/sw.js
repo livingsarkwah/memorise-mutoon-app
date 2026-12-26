@@ -9,7 +9,7 @@
  *
  * Bump VERSION to throw away old caches after a big change.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `memorise-${VERSION}`;
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './fonts/fonts.css', './texts/index.json'];
 

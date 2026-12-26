@@ -1,5 +1,7 @@
 /** Bottom tab bar on phones; the same links become a sidebar on wide screens (see app.css). */
 import { href, type Route } from '../router';
+import { SunMark } from './brand/SunMark';
+import { Wordmark } from './brand/Wordmark';
 import { HomeIcon, PersonIcon, StatsIcon } from './Icons';
 
 const tabs = [
@@ -20,7 +22,7 @@ export function Nav({ route }: { route: Route }) {
   return (
     <>
       <nav className="sidebar" aria-label="Main">
-        <div className="brand">Memorise</div>
+        <div className="brand"><SunMark size={28} /><Wordmark size={24} /></div>
         {links(false)}
       </nav>
       <nav className="tabbar" aria-label="Main">{links(true)}</nav>

@@ -1,5 +1,4 @@
-import { Progress } from '../components/Bits';
-import { verseCount } from '../data/flatten';
+import { TextMark, useMemorised } from '../components/brand/TextMark';
 import type { TextPackage } from '../data/types';
 import {
   allTimeSeconds, currentStreak, formatDuration, lastSevenDays, longestStreak, practicedOn, totalMinutes,
@@ -69,19 +68,21 @@ export function Statistics({ texts }: { texts: TextPackage[] }) {
 
         <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ fontWeight: 600, fontSize: 16 }}>By text</div>
-          {texts.map((t) => {
-            const done = state.progress[t.id]?.learned.length ?? 0;
-            const total = verseCount(t);
-            return (
-              <div key={t.id}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, marginBottom: 6 }}>
-                  <span>{t.title}</span><span style={{ color: 'var(--muted)', flex: 'none' }}>{done} of {total} verses</span>
-                </div>
-                <Progress value={done / total} />
-              </div>
-            );
-          })}
+          {texts.map((t) => <ByText key={t.id} text={t} />)}
         </section>
+      </div>
+    </div>
+  );
+}
+
+function ByText({ text }: { text: TextPackage }) {
+  const { learned, total, label } = useMemorised(text);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <TextMark learned={learned} total={total} size={64} />
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 600, fontSize: 15 }}>{text.title}</div>
+        <div className="muted" style={{ marginTop: 2 }}>{label}</div>
       </div>
     </div>
   );

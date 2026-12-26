@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   appName: 'Memorise',
   webDir: 'dist-android',
   android: {
-    backgroundColor: '#F2F5F1',
+    backgroundColor: '#12302E',
   },
   plugins: {
     LocalNotifications: {

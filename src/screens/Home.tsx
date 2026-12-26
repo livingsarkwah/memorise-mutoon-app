@@ -1,8 +1,11 @@
 import { pickAndImportZip } from '../actions';
 import { Progress } from '../components/Bits';
+import { SunMark } from '../components/brand/SunMark';
+import { TextMark, useMemorised } from '../components/brand/TextMark';
+import { Wordmark } from '../components/brand/Wordmark';
 import { FlameIcon, PlayIcon, PlusIcon, UploadIcon } from '../components/Icons';
 import { isNew, refreshOnline, useCatalog } from '../data/catalog';
-import { flattenVerses, verseCount } from '../data/flatten';
+import { flattenVerses } from '../data/flatten';
 import type { TextPackage } from '../data/types';
 import { href } from '../router';
 import { currentStreak, lastSevenDays, totalMinutes } from '../state/stats';
@@ -23,6 +26,8 @@ export function Home({ texts }: { texts: TextPackage[] }) {
 
   return (
     <div className="page">
+      {/* Phones only: wide screens have the logo in the sidebar. */}
+      <div className="home-brand"><SunMark size={28} base="var(--mark-base)" /><Wordmark size={24} /></div>
       <header className="home-head">
         <div>
           <div style={{ fontSize: 14, color: 'var(--muted)' }}>{weekday} {partOfDay()}</div>
@@ -110,9 +115,7 @@ function ContinueCard({ text }: { text: TextPackage }) {
 }
 
 function TextCard({ text }: { text: TextPackage }) {
-  const { progress } = useAppState();
-  const total = verseCount(text);
-  const at = progress[text.id] ? progress[text.id].verse : 0;
+  const { learned, total, label } = useMemorised(text);
   return (
     <a href={href.play(text.id)} className="text-card">
       <span className={`tile ar${text.tone === 'amber' ? ' amber' : ''}`} lang="ar">{text.short}</span>
@@ -121,7 +124,7 @@ function TextCard({ text }: { text: TextPackage }) {
         <span className="muted" style={{ display: 'block' }}>
           {total} verses · {text.reciters.length} reciter{text.reciters.length === 1 ? '' : 's'}
         </span>
-        <Progress value={at / total} thin />
+        <span className="text-progress"><TextMark learned={learned} total={total} size={32} />{label}</span>
       </span>
       {isNew(text) && <span className="badge">New</span>}
     </a>

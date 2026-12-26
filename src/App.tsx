@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Launch } from './components/brand/Launch';
 import { Nav } from './components/Nav';
 import { useCatalog } from './data/catalog';
 import { useRoute } from './router';
@@ -20,7 +21,7 @@ export function App() {
   }, [route.name]);
 
   if (error) return <p className="page">Couldn't load texts: {error}</p>;
-  if (!texts) return null;
+  if (!texts) return <Launch />;
 
   if (route.name === 'play') {
     const text = texts.find((t) => t.id === route.textId);
@@ -50,11 +51,6 @@ function useTheme(onDarkScreen: boolean) {
     const apply = () => {
       const dark = appearance === 'Dark' || (appearance === 'System' && media.matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
-      const meta = document.createElement('meta');
-      meta.name = 'theme-color';
-      meta.content = onDarkScreen ? '#12302E' : dark ? '#0B1816' : '#F2F5F1';
-      document.head.append(meta);
       if (Capacitor.isNativePlatform()) {
         SystemBars.setStyle({ style: dark || onDarkScreen ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
       }
