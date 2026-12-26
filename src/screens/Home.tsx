@@ -1,8 +1,9 @@
 import { pickAndImportZip } from '../actions';
 import { Progress } from '../components/Bits';
+import { TextMark, useMemorised } from '../components/brand/TextMark';
 import { FlameIcon, PlayIcon, PlusIcon, UploadIcon } from '../components/Icons';
 import { isNew, refreshOnline, useCatalog } from '../data/catalog';
-import { flattenVerses, verseCount } from '../data/flatten';
+import { flattenVerses } from '../data/flatten';
 import type { TextPackage } from '../data/types';
 import { href } from '../router';
 import { currentStreak, lastSevenDays, totalMinutes } from '../state/stats';
@@ -110,9 +111,7 @@ function ContinueCard({ text }: { text: TextPackage }) {
 }
 
 function TextCard({ text }: { text: TextPackage }) {
-  const { progress } = useAppState();
-  const total = verseCount(text);
-  const at = progress[text.id] ? progress[text.id].verse : 0;
+  const { learned, total, label } = useMemorised(text);
   return (
     <a href={href.play(text.id)} className="text-card">
       <span className={`tile ar${text.tone === 'amber' ? ' amber' : ''}`} lang="ar">{text.short}</span>
@@ -121,7 +120,7 @@ function TextCard({ text }: { text: TextPackage }) {
         <span className="muted" style={{ display: 'block' }}>
           {total} verses · {text.reciters.length} reciter{text.reciters.length === 1 ? '' : 's'}
         </span>
-        <Progress value={at / total} thin />
+        <span className="text-progress"><TextMark learned={learned} total={total} size={32} />{label}</span>
       </span>
       {isNew(text) && <span className="badge">New</span>}
     </a>

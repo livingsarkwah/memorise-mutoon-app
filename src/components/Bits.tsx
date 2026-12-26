@@ -1,10 +1,10 @@
 /** Small building blocks shared by several screens. */
 import { useEffect, type ReactNode } from 'react';
 
-export function Progress({ value, thin, onDark }: { value: number; thin?: boolean; onDark?: boolean }) {
+export function Progress({ value, onDark }: { value: number; onDark?: boolean }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return (
-    <div className={`track${thin ? ' thin' : ''}${onDark ? ' on-dark' : ''}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={`track${onDark ? ' on-dark' : ''}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div style={{ width: `${pct}%` }} />
     </div>
   );
