@@ -45,6 +45,7 @@ src/
   screens/              one file per screen in the design
     Home.tsx  Statistics.tsx  Settings.tsx  Player.tsx
   components/           small shared pieces (nav, icons, toggle, sheet, reciter list, download)
+    brand/              the sun mark, the name, and the mark as progress
 
   player/
     Recitation.ts       the memorisation loop (segment → pause → repeat → next verse)
@@ -73,13 +74,14 @@ src/
     AlignmentReview.tsx listen to each segment and correct its times
 
   reminders.ts          daily reminder + streak warning (Android app only)
-  styles/tokens.css     every colour from the design, light and dark
+  styles/brand.css      the Memorise brand tokens: colours and fonts, light and dark
+  styles/tokens.css     the app's other colours, built on the brand tokens
   styles/app.css        all styling; phones get a tab bar, wide screens a sidebar
 
 public/
   texts/                texts shipped inside the app (none at the moment)
   fonts/                self-hosted Figtree, Bricolage Grotesque, Amiri (OFL)
-  icons/                PWA icons (made by scripts/make-icons.mjs)
+  icons/                favicon and PWA icons (from the brand kit)
   memorise-sample.zip   example for "Import a zip" (made by scripts/make-sample.mjs)
   manifest.webmanifest  PWA install info
   sw.js                 service worker: offline support
@@ -297,8 +299,11 @@ After changing files in `public/sw.js` or anything cached, bump `VERSION` in it.
 
 ## Icons
 
-`npm run icons` redraws every PWA and Android icon and the launch screens from
-one SVG in `scripts/make-icons.mjs`. It uses Playwright's Chromium, which isn't
+The favicon and PWA icons in `public/icons/` come from the brand kit
+(`apple-touch-icon.png` is its maskable icon at 180 px).
+
+`npm run icons` redraws the Android icons and launch screens from one SVG in
+`scripts/make-icons.mjs`, which still has the previous artwork. It uses Playwright's Chromium, which isn't
 a project dependency: run `npx playwright install chromium` first if needed.
 
 ## Background playback
