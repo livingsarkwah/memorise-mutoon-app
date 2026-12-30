@@ -4,7 +4,7 @@
  * also puts the ones around it right.
  */
 import { useEffect, useRef, useState } from 'react';
-import { flattenVerses, wordingFor } from '../data/flatten';
+import { flattenVerses, readingFor } from '../data/flatten';
 import { storageUrl } from '../data/supabase';
 import type { TextPackage } from '../data/types';
 import type { Draft, DraftReciter } from './validate';
@@ -24,7 +24,10 @@ export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: 
   const unsure = reciter.files?.unsure ?? [];
   const pins = reciter.files?.pins ?? {};
   const rows = flattenVerses(draft as TextPackage).flatMap((verse) =>
-    wordingFor(verse, reciter).map((segment, k) => ({ i: verse.firstSegment + k, verse: verse.number, ar: segment.ar })),
+    readingFor(verse, reciter).map((segment, k) => {
+      const i = verse.firstSegment + k - (verse.heading ? 1 : 0);
+      return { i, place: i < verse.firstSegment ? 'Section heading' : `Verse ${verse.number}`, ar: segment.ar };
+    }),
   );
   const shown = showAll || !unsure.length ? rows : rows.filter((r) => unsure.includes(r.i));
 
@@ -98,14 +101,14 @@ export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: 
         again: the lines around it follow. Spoken titles and repeated lines are where this happens most.
       </p>
       <div className="review-list">
-        {shown.map(({ i, verse, ar }) => (
+        {shown.map(({ i, place, ar }) => (
           <div key={i} className={`review-row${unsure.includes(i) ? ' warn-border' : ''}`}>
             <button className="btn small outline-grey" disabled={!timings[i]} aria-label={`${playing === i ? 'Stop' : 'Play'} segment ${i + 1}`} onClick={() => play(i)}>
               {playing === i ? 'Stop' : 'Play'}
             </button>
             <div className="review-text">
               <div lang="ar" dir="rtl" className="ar-line">{ar}</div>
-              <span className="muted">Verse {verse} · segment {i + 1}{pins[i] ? ' · confirmed' : ''}</span>
+              <span className="muted">{place} · segment {i + 1}{pins[i] ? ' · confirmed' : ''}</span>
             </div>
             {([0, 1] as const).map((side) => (
               <div key={side} className="review-time">

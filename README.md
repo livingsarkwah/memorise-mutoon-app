@@ -171,6 +171,9 @@ not recognise words, so **always check the result by ear**:
    *Starts here*, then *Fit again around my changes*: the lines around it follow.
    Times you set or confirmed are never moved.
 
+Section headings get the speech found between two sections. One the reciter doesn't
+say stays without a time.
+
 It works best on poems recited with a breath between segments. Spoken titles and
 repeated lines can make it slip by a line until the next clear pause. Measured on a
 real recording (Tuhfatul Atfaal, 122 segments timed by hand): 100 were within about
@@ -202,7 +205,10 @@ the app instead, put its folder in `public/texts/<id>/` and its id in
   "sections": [
     { "title": "Introduction", "verses": [
       { "segments": [ { "ar": "…", "en": "…" }, { "ar": "…", "en": "…" } ] }
-    ] }
+    ] },
+    { "title": "Kinds of madd", "titleAr": "…",
+      "heading": { "id": "h7", "text": "…" },     // optional: read aloud before the section's verses
+      "verses": [ … ] }
   ],
   "reciters": [
     {
@@ -216,7 +222,12 @@ the app instead, put its folder in `public/texts/<id>/` and its id in
 ```
 
 Verses are numbered across the whole text. `timings` has one entry per segment,
-in reading order. A `wording` override must keep the verse's number of segments.
+in reading order. A section's `heading` is a segment too: it comes just before the
+section's first verse, is played once (not with every repeat of the verse), and shows
+the section's `title` as its translation. It isn't a verse, so it doesn't change the
+verse numbers. Timings without any entries for the headings still work: the headings
+are then played from the end of the line before to the start of the line after. A `wording` override must keep the verse's number of segments;
+headings always use the base wording.
 A reciter with `"audio": null` plays silently on a 4-second-per-segment clock.
 
 ## Android: build and publish on Google Play

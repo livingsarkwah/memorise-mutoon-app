@@ -7,7 +7,8 @@
  * pause and last about as long as expected. In a poem the metre makes every
  * segment nearly equally long; in prose the number of letters is the guide.
  * Speech that belongs to no segment (an opening, spoken section titles) can be
- * skipped.
+ * skipped. A section heading in the wording gets the speech skipped before its
+ * section, or no time (null) when the reciter doesn't say it.
  *
  * That works well for steady recitation with a breath between segments. Every
  * segment the fit is unsure about is listed in `unsure`, for an editor to check.
@@ -24,13 +25,15 @@ export interface AlignSegment {
   text: string;
   /** The first segment of a section: the reciter may say a title before it. */
   sectionStart: boolean;
+  /** A section heading. It may be left out by the reciter, and its length says little. */
+  heading?: boolean;
 }
 
 /** Times an editor has set or confirmed, by segment index: [start, end], null where not set. */
 export type Pins = Record<string, [number | null, number | null]>;
 
 export interface Alignment {
-  timings: [number, number][];
+  timings: ([number, number] | null)[];
   /** Indexes of segments whose times are doubtful. */
   unsure: number[];
 }
@@ -58,7 +61,11 @@ export async function measureLoudness(file: Blob): Promise<number[]> {
   return out;
 }
 
-export function align(loudness: number[], segments: AlignSegment[], pins: Pins = {}): Alignment {
+export function align(loudness: number[], all: AlignSegment[], allPins: Pins = {}): Alignment {
+  // The headings are left out of the fit, and then get the speech found between the lines around them.
+  const indexes = all.flatMap((s, i) => (s.heading ? [] : [i])); // of the lines, in `all`
+  const segments = indexes.map((i) => all[i]);
+  const pins: Pins = Object.fromEntries(indexes.flatMap((i, k) => (allPins[i] ? [[k, allPins[i]]] : [])));
   if (!segments.length) throw new Error('Upload the base wording first.');
   const gaps = findGaps(smooth(loudness, 3));
   // A hand-set time is always a place to cut, even where no pause was found.
@@ -68,6 +75,10 @@ export function align(loudness: number[], segments: AlignSegment[], pins: Pins =
   }
   const mustStart = segments.map((_, i) => cutAt(gaps, pins[i]?.[0], 'to'));
   const mustEnd = segments.map((_, i) => cutAt(gaps, pins[i]?.[1], 'from'));
+  // A heading timed by hand keeps the lines around it clear of it.
+  const headingPin = (k: number) => (all[indexes[k] - 1]?.heading ? allPins[indexes[k] - 1] : undefined);
+  const startsFrom = segments.map((_, k) => headingPin(k)?.[1] ?? headingPin(k)?.[0] ?? -Infinity);
+  const endsBy = segments.map((_, k) => headingPin(k + 1)?.[0] ?? headingPin(k + 1)?.[1] ?? Infinity);
   const lengths = segments.map((s) => letters(s.text));
   const isPoem = spread(lengths) < 0.25;
   const weights = isPoem ? segments.map(() => 1) : lengths.map((n) => n + 6); // short segments are said slower
@@ -81,19 +92,19 @@ export function align(loudness: number[], segments: AlignSegment[], pins: Pins =
     const expected = weights.map((w) => w * pace);
     // What a reciter says as a title varies, but it is usually shorter than a line.
     const title = 0.5 * median(expected);
-    return fitSegments(gaps, expected, segments.map((s) => (s.sectionStart ? title : 0)), tolerance, mustStart, mustEnd);
+    return fitSegments(gaps, expected, segments.map((s) => (s.sectionStart ? title : 0)), tolerance, mustStart, mustEnd, startsFrom, endsBy);
   };
   let best: Fit | null = null;
   for (const pace of [0.7, 0.76, 0.82, 0.88, 0.94, 1, 1.06]) {
     const fit = fitAt(perWeight * pace);
     if (fit && (!best || fit.cost < best.cost)) best = fit;
   }
-  if (!best) throw new Error("Couldn't fit this text to the recording. Check that it is the right recording" + (Object.keys(pins).length ? ', and the times you set by hand.' : '.'));
+  if (!best) throw new Error("Couldn't fit this text to the recording. Check that it is the right recording" + (Object.keys(allPins).length ? ', and the times you set by hand.' : '.'));
   const measured = median(best.spans.map(([a, b], i) => (gaps[b].from - gaps[a].to) / weights[i]));
   best = fitAt(measured) ?? best;
 
   const unsure: number[] = [];
-  const timings = best.spans.map(([a, b], i): [number, number] => {
+  const lines = best.spans.map(([a, b], i): [number, number] => {
     const [start, end] = [gaps[a].to, gaps[b].from];
     const ratio = (end - start) / (weights[i] * measured);
     const pin = pins[i];
@@ -103,7 +114,24 @@ export function align(loudness: number[], segments: AlignSegment[], pins: Pins =
     if (segments[i].sectionStart || ratio < 1 - 2.5 * tolerance || ratio > 1 + 2.5 * tolerance || skipped || gaps[a].boundaryCost >= WEAK || gaps[b].boundaryCost >= WEAK) unsure.push(i);
     return [round(start), round(end)];
   });
-  return { timings, unsure };
+
+  const timings: Alignment['timings'] = all.map(() => null);
+  indexes.forEach((i, k) => (timings[i] = lines[k]));
+  const unsureInAll = unsure.map((k) => indexes[k]);
+  all.forEach((s, i) => {
+    if (!s.heading) return;
+    const k = indexes.indexOf(i + 1);
+    const before = k > 0 ? best!.spans[k - 1][1] : 0;
+    const after = best!.spans[k][0];
+    const pin = allPins[i];
+    const found = before < after;
+    if (!found && !pin) return; // not said
+    const start = pin?.[0] ?? (found ? gaps[before].to : pin![1]!);
+    const end = pin?.[1] ?? (found ? gaps[after].from : start);
+    timings[i] = [round(Math.min(start, end)), round(end < start ? start : end)];
+    if (!pin) unsureInAll.push(i);
+  });
+  return { timings, unsure: unsureInAll.sort((a, b) => a - b) };
 }
 
 // ---- finding pauses ----
@@ -168,9 +196,10 @@ interface Fit {
 /**
  * Dynamic programming: the cheapest way to place every segment, in order.
  * `expected` and `titles` are lengths in seconds (0 where no title is due);
- * `mustStart` and `mustEnd` are the gaps fixed by hand, if any.
+ * `mustStart` and `mustEnd` are the gaps fixed by hand, if any; `startsFrom` and
+ * `endsBy` are times in seconds that a segment may not cross.
  */
-function fitSegments(gaps: Gap[], expected: number[], titles: number[], tolerance: number, mustStart: (number | null)[], mustEnd: (number | null)[]): Fit | null {
+function fitSegments(gaps: Gap[], expected: number[], titles: number[], tolerance: number, mustStart: (number | null)[], mustEnd: (number | null)[], startsFrom: number[], endsBy: number[]): Fit | null {
   const G = gaps.length;
   // Running total of the cost of pausing inside a segment.
   const pausing = [0];
@@ -213,8 +242,10 @@ function fitSegments(gaps: Gap[], expected: number[], titles: number[], toleranc
     const start = new Int32Array(G);
     for (let g = 0; g < G; g++) {
       if (ready[g] === Infinity || (mustStart[k] !== null && mustStart[k] !== g)) continue;
+      if (gaps[g].to < startsFrom[k] - NEAR) continue;
       for (let h = g + 1; h < G; h++) {
         if (mustEnd[k] !== null && mustEnd[k] !== h) continue;
+        if (gaps[h].from > endsBy[k] + NEAR) break;
         const ratio = (gaps[h].from - gaps[g].to) / length;
         if (ratio < 0.5) continue;
         if (ratio > 2) break;

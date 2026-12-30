@@ -2,9 +2,9 @@
  * Reading and checking the files editors upload in the CMS.
  * Each function returns plain data or throws an Error with a readable message.
  */
-import { flattenVerses } from '../data/flatten';
+import { flattenVerses, headingOf, slotsWithoutHeadings, withHeadingTimes } from '../data/flatten';
 import type { Pins } from './align';
-import type { Reciter, Section, Segment, TextPackage } from '../data/types';
+import type { Heading, Reciter, Section, Segment, TextPackage } from '../data/types';
 
 /** A reciter as the CMS keeps it: the learner fields plus details about the uploaded files. */
 export interface DraftReciter extends Reciter {
@@ -30,6 +30,7 @@ export const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
 /**
  * Base wording: a content.json with "sections" (a whole package works too).
  *   { "sections": [ { "title": "…", "verses": [ { "segments": [ { "ar": "…", "en": "…" } ] } ] } ] }
+ * A section can also have a "heading" that is read before its verses: { "id": "h2", "text": "…" }
  */
 export function parseSections(json: unknown): Section[] {
   const sections = Array.isArray(json) ? json : (json as { sections?: unknown })?.sections;
@@ -41,11 +42,17 @@ export function parseSections(json: unknown): Section[] {
     return {
       title: s.title,
       ...(s.titleAr ? { titleAr: String(s.titleAr) } : {}),
+      ...(s.heading ? { heading: parseHeading(s.heading, where) } : {}),
       verses: s.verses.map((v: { segments?: unknown }, j: number) => ({
         segments: parseSegments(v?.segments, `${where}, verse ${j + 1}`),
       })),
     };
   });
+}
+
+function parseHeading(heading: { id?: unknown; text?: unknown }, where: string): Heading {
+  if (typeof heading.text !== 'string' || !heading.text.trim()) throw new Error(`${where} has a heading without Arabic text ("text").`);
+  return { ...(heading.id ? { id: String(heading.id) } : {}), text: heading.text };
 }
 
 function parseSegments(list: unknown, where: string): Segment[] {
@@ -77,7 +84,7 @@ export function parseAlignment(json: unknown): ([number, number] | null)[] {
 /**
  * A reciter's own wording: the same layout as the base wording. Only the
  * verses that differ are kept. Each verse must keep its number of segments,
- * so the alignment still lines up.
+ * so the alignment still lines up. Section headings always use the base wording.
  */
 export function wordingDifferences(base: Section[], theirs: Section[]): Record<string, Segment[]> {
   const a = flattenVerses({ sections: base } as TextPackage);
@@ -95,8 +102,30 @@ export function wordingDifferences(base: Section[], theirs: Section[]): Record<s
 
 export function counts(sections: Section[]) {
   const verses = sections.reduce((n, s) => n + s.verses.length, 0);
-  const segments = sections.reduce((n, s) => n + s.verses.reduce((m, v) => m + v.segments.length, 0), 0);
-  return { sections: sections.length, verses, segments };
+  const headings = sections.filter(headingOf).length;
+  const segments = headings + sections.reduce((n, s) => n + s.verses.reduce((m, v) => m + v.segments.length, 0), 0);
+  return { sections: sections.length, verses, headings, segments }; // the headings are segments too
+}
+
+/**
+ * Makes room for the section headings in an alignment made without them. The times
+ * already there, and which ones were checked, move along; the headings start untimed.
+ */
+export function addHeadingTimes(reciter: DraftReciter, sections: Section[]): DraftReciter {
+  const verses = flattenVerses({ sections } as TextPackage);
+  const slots = reciter.timings && slotsWithoutHeadings(verses, reciter.timings.length);
+  if (!slots) return reciter;
+  const { files } = reciter;
+  const moved = (i: number | string) => slots.indexOf(Number(i));
+  return {
+    ...reciter,
+    timings: withHeadingTimes(verses, reciter.timings!),
+    files: files && {
+      ...files,
+      unsure: files.unsure?.map(moved),
+      pins: files.pins && Object.fromEntries(Object.entries(files.pins).map(([i, pin]) => [moved(i), pin])),
+    },
+  };
 }
 
 export interface Check {

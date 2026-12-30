@@ -5,8 +5,9 @@ import { DownloadRow } from '../components/DownloadRow';
 import { OptionSheet } from '../components/OptionSheet';
 import { RangeSheet } from '../components/RangeSheet';
 import { ReciterList } from '../components/ReciterList';
-import { flattenVerses, wordingFor } from '../data/flatten';
+import { flattenVerses, readingFor } from '../data/flatten';
 import type { TextPackage } from '../data/types';
+import { HEADING } from '../player/Recitation';
 import { useRecitation } from '../player/useRecitation';
 import { href } from '../router';
 import {
@@ -27,9 +28,10 @@ export function Player({ text }: { text: TextPackage }) {
   const range = rangeFor(state, text.id, verses.length);
   const rangeName = range && (range.from === range.to ? `Verse ${range.from}` : `Verses ${range.from}–${range.to}`);
   const verse = verses[snapshot.verseIndex];
-  // Every segment of the text in order, in the wording of the chosen reciter.
-  const allSegments = verses.flatMap((v) => wordingFor(v, reciter));
+  // Every segment of the text in order, section headings included, in the wording of the chosen reciter.
+  const allSegments = verses.flatMap((v) => readingFor(v, reciter));
   const current = verse.firstSegment + snapshot.segmentIndex;
+  const onHeading = snapshot.segmentIndex === HEADING;
 
   const chooseReciter = (id: string) => {
     recitation?.pause();
@@ -81,8 +83,10 @@ export function Player({ text }: { text: TextPackage }) {
           </div>
           <div className="ar verse-dim" lang="ar">{allSegments[current + 1]?.ar ?? ''}</div>
           <div className="verse-meta">
-            Verse {verse.number} of {verses.length} · segment {snapshot.segmentIndex + 1} of {verse.segments.length}
-            {settings.repeatVerse > 1 && ` · listen ${snapshot.round} of ${settings.repeatVerse}`}
+            {onHeading
+              ? `Section heading · before verse ${verse.number} of ${verses.length}`
+              : `Verse ${verse.number} of ${verses.length} · segment ${snapshot.segmentIndex + 1} of ${verse.segments.length}`}
+            {!onHeading && settings.repeatVerse > 1 && ` · listen ${snapshot.round} of ${settings.repeatVerse}`}
             {range && (
               <div>
                 {rangeName} · {range.times === FOREVER ? `time ${snapshot.pass}, repeating forever` : `time ${snapshot.pass} of ${range.times}`}

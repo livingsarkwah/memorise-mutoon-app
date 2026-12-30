@@ -14,11 +14,11 @@ const sections = [
     { segments: [seg('يَقُولُ رَاجِي رَحْمَةِ الْغَفُورِ', 'Says the one hoping for the mercy of the Forgiving,'), seg('دَوْمًا سُلَيْمَانُ هُوَ الْجَمْزُورِي', 'always, Sulaymaan — he is al-Jamzoori.')] },
     { segments: [seg('الْحَمْدُ لِلَّهِ مُصَلِّيًا عَلَى', 'All praise is for Allah, as I send blessings upon'), seg('مُحَمَّدٍ وَآلِهِ وَمَنْ تَلَا', 'Muhammad, his family, and those who follow him.')] },
   ] },
-  { title: 'Rules of the noon sakinah and tanween', titleAr: 'أحكام النون الساكنة والتنوين', verses: [
+  { title: 'Rules of the noon sakinah and tanween', titleAr: 'أحكام النون الساكنة والتنوين', heading: { id: 'h2', text: 'أَحْكَامُ النُّونِ السَّاكِنَةِ وَالتَّنْوِينِ' }, verses: [
     { segments: [seg('لِلنُّونِ إِنْ تَسْكُنْ وَلِلتَّنْوِينِ', 'For the noon when unvowelled, and for the tanween,'), seg('أَرْبَعُ أَحْكَامٍ فَخُذْ تَبْيِينِي', 'there are four rules — take my explanation.')] },
   ] },
 ];
-const timings = [[0, 2], [2, 4], [4, 6.5], [6.5, 8.5], [8.5, 10.5], [10.5, 12]];
+const timings = [[0, 2], [2, 4], [4, 6.5], [6.5, 8.5], [8.5, 10.5], [10.5, 12.5], [12.5, 14]];
 
 const content = {
   id: 'sample-text',
@@ -44,7 +44,7 @@ function tones() {
   wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
   wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
   timings.forEach(([start, end], i) => {
-    const pitch = [262, 294, 330, 349, 392, 440][i];
+    const pitch = [262, 294, 330, 349, 392, 440, 494][i];
     const length = end - start - 0.3; // a short silence between segments
     for (let k = 0; k < length * rate; k++) {
       const t = k / rate;
@@ -75,11 +75,13 @@ CHANGING content.json (open it in any text editor)
   sections   The chapters. Each has verses, and each verse has segments: the
              short pieces you hear and repeat one at a time.
              ar is the Arabic, en is the translation (you can leave en out).
+             A section can have a heading that is read before its verses. Leave
+             heading out if the reciter doesn't say one.
   reciters   One for each recording.
              audio must be exactly the name of the sound file in the zip.
              timings has one [start, end] for every segment, in seconds, in
-             the same order as the segments. This sample has 6 segments, so
-             it has 6 timings.
+             the same order as the segments. A heading counts as a segment.
+             This sample has 6 segments and 1 heading, so it has 7 timings.
 
 ZIPPING IT
   Select content.json and the recording, then:
