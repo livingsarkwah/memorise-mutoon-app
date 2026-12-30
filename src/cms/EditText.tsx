@@ -6,12 +6,12 @@ import { useEffect, useState } from 'react';
 import { Toggle } from '../components/Bits';
 import { storageUrl } from '../data/supabase';
 import type { TextPackage } from '../data/types';
-import { flattenVerses, wordingFor } from '../data/flatten';
+import { flattenVerses, readingFor } from '../data/flatten';
 import { align, measureLoudness } from './align';
 import { AlignmentReview } from './AlignmentReview';
 import { createDraft, deleteText, getText, publish, saveDraft, uploadAudio } from './api';
 import {
-  checks, counts, MAX_AUDIO_BYTES, parseAlignment, parseSections, slugify, wordingDifferences,
+  addHeadingTimes, checks, counts, MAX_AUDIO_BYTES, parseAlignment, parseSections, slugify, wordingDifferences,
   type Draft, type DraftReciter,
 } from './validate';
 
@@ -187,13 +187,14 @@ export function EditText({ id }: { id?: string }) {
             <span>Base wording (content.json)</span>
             <FileBox
               name={draft.contentFileName}
-              detail={c.segments ? `${c.sections} sections · ${c.verses} verses · ${c.segments} segments` : 'Not uploaded yet'}
+              detail={c.segments ? `${c.sections} sections · ${c.verses} verses · ${c.segments} segments${c.headings ? ` (${c.headings} headings)` : ''}` : 'Not uploaded yet'}
               status={c.segments ? <span className="ok">Valid</span> : null}
               accept=".json,application/json"
               onFile={(f) => run(async () => {
                 const sections = parseSections(await readJson(f));
-                change({ sections, contentFileName: f.name });
-                return `${f.name}: ${counts(sections).verses} verses read.`;
+                change((d) => ({ sections, contentFileName: f.name, reciters: d.reciters.map((r) => addHeadingTimes(r, sections)) }));
+                const { verses, headings } = counts(sections);
+                return `${f.name}: ${verses} verses${headings ? ` and ${headings} headings` : ''} read.`;
               })}
             />
             <span className="muted" style={{ fontWeight: 400 }}>Every reciter uses this wording unless you give them their own.</span>
@@ -267,11 +268,15 @@ function ReciterCard({ reciter: r, draft, busy, onChange, onMove, onRemove, firs
 
   const alignNow = () => run(async () => {
     const list = flattenVerses(draft as TextPackage).flatMap((v, n, all) =>
-      wordingFor(v, r).map((s, k) => ({ text: s.ar, sectionStart: k === 0 && all[n - 1]?.sectionIndex !== v.sectionIndex })));
+      readingFor(v, r).map((s, k) => ({
+        text: s.ar,
+        heading: !!v.heading && k === 0,
+        sectionStart: k === (v.heading ? 1 : 0) && all[n - 1]?.sectionIndex !== v.sectionIndex,
+      })));
     const { timings, unsure } = align(await loudnessOf(r.audio!), list, r.files?.pins);
     onChange((cur) => ({ timings, files: { ...cur.files, alignmentName: 'Made automatically', unsure } }));
     setReviewing(true);
-    return `${r.name}: ${timings.length} segments timed. Listen to the ${unsure.length} marked ones, then save the draft.`;
+    return `${r.name}: ${timings.filter(Boolean).length} of ${timings.length} segments timed. Listen to the ${unsure.length} marked ones, then save the draft.`;
   });
   const timed = (r.timings ?? []).filter(Boolean).length;
   const differs = Object.keys(r.wording ?? {});
@@ -313,7 +318,9 @@ function ReciterCard({ reciter: r, draft, busy, onChange, onMove, onRemove, firs
             accept=".json,application/json"
             onFile={(f) => run(async () => {
               const timings = parseAlignment(await readJson(f));
-              onChange((cur) => ({ timings, files: { ...cur.files, alignmentName: f.name, pins: undefined, unsure: undefined } }));
+              onChange((cur) => addHeadingTimes(
+                { ...cur, timings, files: { ...cur.files, alignmentName: f.name, pins: undefined, unsure: undefined } }, draft.sections,
+              ));
               return `${f.name}: ${timings.filter(Boolean).length} times read.`;
             })}
           />

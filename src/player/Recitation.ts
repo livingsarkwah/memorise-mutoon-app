@@ -5,6 +5,9 @@
  *   … end of verse → play the verse again until it has been heard
  *   `repeatVerse` times → mark it learned → move to the next verse.
  *
+ * A section heading comes before the section's first verse and is repeated the
+ * same way, on its own: heard `repeatVerse` times, then the verse starts.
+ *
  * With a range set, the end of its last verse leads back to its first one, until
  * the range has been played `times` times (or forever).
  *
@@ -32,10 +35,13 @@ export function fillMissingTimings(timings: ([number, number] | null)[]): [numbe
   });
 }
 
+/** The segmentIndex of a section heading: the one before the verse's first segment. */
+export const HEADING = -1;
+
 export interface Snapshot {
   verseIndex: number; // 0-based
-  segmentIndex: number; // within the verse
-  round: number; // 1..repeatVerse
+  segmentIndex: number; // within the verse; HEADING for the section heading before it
+  round: number; // 1..repeatVerse, of the verse or of the heading before it
   pass: number; // which time through the range, from 1
   playing: boolean;
 }
@@ -43,6 +49,8 @@ export interface Snapshot {
 export interface RecitationOptions {
   /** Number of segments in each verse, in order. */
   segmentsPerVerse: number[];
+  /** For each verse, whether a section heading is read before it. */
+  headings: boolean[];
   /** [start, end] per segment across the whole text; omit for silent samples. */
   timings?: [number, number][];
   clock: Clock;
@@ -71,12 +79,13 @@ export class Recitation {
 
   constructor(private o: RecitationOptions) {
     let n = 0;
-    for (const count of o.segmentsPerVerse) {
+    o.segmentsPerVerse.forEach((count, i) => {
+      if (o.headings[i]) n++;
       this.firstSegmentOfVerse.push(n);
       n += count;
-    }
+    });
     o.clock.onInterrupted = () => this.pause();
-    this.snapshot = { verseIndex: o.startVerseIndex, segmentIndex: 0, round: 1, pass: 1, playing: false };
+    this.snapshot = { verseIndex: o.startVerseIndex, segmentIndex: this.firstOf(o.startVerseIndex), round: 1, pass: 1, playing: false };
   }
 
   subscribe = (l: () => void) => {
@@ -127,7 +136,7 @@ export class Recitation {
   }
 
   goTo(verseIndex: number) {
-    this.set({ verseIndex, segmentIndex: 0, round: 1 });
+    this.set({ verseIndex, segmentIndex: this.firstOf(verseIndex), round: 1 });
     this.o.onVerseChange(verseIndex);
     if (this.snapshot.playing) this.startSegment();
   }
@@ -139,6 +148,11 @@ export class Recitation {
   }
 
   // ---- internals ----
+
+  /** Where a verse starts: at the heading before it, if it has one. */
+  private firstOf(verseIndex: number) {
+    return this.o.headings[verseIndex] ? HEADING : 0;
+  }
 
   private segmentTime(): [number, number] {
     const i = this.firstSegmentOfVerse[this.snapshot.verseIndex] + this.snapshot.segmentIndex;
@@ -178,7 +192,9 @@ export class Recitation {
     const range = this.o.getRange();
     const { repeatVerse } = this.o.getSettings();
 
-    if (segmentIndex + 1 < this.o.segmentsPerVerse[verseIndex]) {
+    if (segmentIndex === HEADING) {
+      this.set(round < repeatVerse ? { round: round + 1 } : { segmentIndex: 0, round: 1 });
+    } else if (segmentIndex + 1 < this.o.segmentsPerVerse[verseIndex]) {
       this.set({ segmentIndex: segmentIndex + 1 });
     } else if (round < repeatVerse) {
       this.set({ segmentIndex: 0, round: round + 1 });
@@ -195,7 +211,7 @@ export class Recitation {
         this.pause(); // finished the whole text
         return;
       }
-      this.set({ verseIndex: verseIndex + 1, segmentIndex: 0, round: 1 });
+      this.set({ verseIndex: verseIndex + 1, segmentIndex: this.firstOf(verseIndex + 1), round: 1 });
       this.o.onVerseChange(verseIndex + 1);
     }
     this.startSegment();

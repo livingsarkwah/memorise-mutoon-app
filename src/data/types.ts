@@ -5,8 +5,11 @@
  * into short segments: the pieces a learner hears and repeats one at a time.
  *
  * Verses are numbered 1..N across the WHOLE text (not per section). Audio
- * timings follow the same order: timings[0] is the first segment of verse 1,
- * and so on through every verse.
+ * timings follow the same order: one entry per segment, through every verse.
+ *
+ * A section can have a heading that is recited too. It is one segment of its
+ * own, just before the section's first verse: it has its own entry in the
+ * timings, but it is not a verse and doesn't change the verse numbers.
  */
 export interface Segment {
   ar: string; // Arabic wording, with harakat
@@ -17,9 +20,16 @@ export interface Verse {
   segments: Segment[];
 }
 
+export interface Heading {
+  id?: string; // e.g. "h2"
+  text: string; // Arabic wording, with harakat
+}
+
 export interface Section {
   title: string;
   titleAr?: string;
+  /** Read aloud before the first verse. The section's title is its translation. */
+  heading?: Heading;
   verses: Verse[];
 }
 
@@ -64,7 +74,9 @@ export interface FlatVerse {
   number: number; // 1-based, across the whole text
   section: Section;
   sectionIndex: number;
-  /** Index of this verse's first segment in the timings list. */
+  /** The section heading read just before this verse, if any. */
+  heading?: Segment;
+  /** Index of this verse's first segment in the timings list. A heading is the one before it. */
   firstSegment: number;
   segments: Segment[];
 }
