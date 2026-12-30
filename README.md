@@ -223,7 +223,7 @@ the app instead, put its folder in `public/texts/<id>/` and its id in
 
 Verses are numbered across the whole text. `timings` has one entry per segment,
 in reading order. A section's `heading` is a segment too: it comes just before the
-section's first verse, is played once (not with every repeat of the verse), and shows
+section's first verse, is repeated on its own as often as a verse (*Repeat verse*), and shows
 the section's `title` as its translation. It isn't a verse, so it doesn't change the
 verse numbers. Timings without any entries for the headings still work: the headings
 are then played from the end of the line before to the start of the line after. A `wording` override must keep the verse's number of segments;

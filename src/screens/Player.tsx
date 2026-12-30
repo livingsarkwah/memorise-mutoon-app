@@ -86,7 +86,7 @@ export function Player({ text }: { text: TextPackage }) {
             {onHeading
               ? `Section heading · before verse ${verse.number} of ${verses.length}`
               : `Verse ${verse.number} of ${verses.length} · segment ${snapshot.segmentIndex + 1} of ${verse.segments.length}`}
-            {!onHeading && settings.repeatVerse > 1 && ` · listen ${snapshot.round} of ${settings.repeatVerse}`}
+            {settings.repeatVerse > 1 && ` · listen ${snapshot.round} of ${settings.repeatVerse}`}
             {range && (
               <div>
                 {rangeName} · {range.times === FOREVER ? `time ${snapshot.pass}, repeating forever` : `time ${snapshot.pass} of ${range.times}`}
@@ -143,7 +143,7 @@ export function Player({ text }: { text: TextPackage }) {
       )}
       {sheet === 'repeat' && (
         <OptionSheet
-          title="Repeat verse" hint="How many times each verse is played" options={REPEATS} value={settings.repeatVerse} onClose={closeSheet}
+          title="Repeat verse" hint="How many times each verse, and each section heading, is played" options={REPEATS} value={settings.repeatVerse} onClose={closeSheet}
           format={(v) => (v === 1 ? 'Once' : `${v} times`)} onSelect={(repeatVerse) => updateSettings({ repeatVerse })}
         />
       )}

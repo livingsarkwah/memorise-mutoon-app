@@ -5,8 +5,8 @@
  *   … end of verse → play the verse again until it has been heard
  *   `repeatVerse` times → mark it learned → move to the next verse.
  *
- * A section heading is played once, before the section's first verse; it is not
- * repeated with the verse.
+ * A section heading comes before the section's first verse and is repeated the
+ * same way, on its own: heard `repeatVerse` times, then the verse starts.
  *
  * With a range set, the end of its last verse leads back to its first one, until
  * the range has been played `times` times (or forever).
@@ -41,7 +41,7 @@ export const HEADING = -1;
 export interface Snapshot {
   verseIndex: number; // 0-based
   segmentIndex: number; // within the verse; HEADING for the section heading before it
-  round: number; // 1..repeatVerse
+  round: number; // 1..repeatVerse, of the verse or of the heading before it
   pass: number; // which time through the range, from 1
   playing: boolean;
 }
@@ -192,7 +192,9 @@ export class Recitation {
     const range = this.o.getRange();
     const { repeatVerse } = this.o.getSettings();
 
-    if (segmentIndex + 1 < this.o.segmentsPerVerse[verseIndex]) {
+    if (segmentIndex === HEADING) {
+      this.set(round < repeatVerse ? { round: round + 1 } : { segmentIndex: 0, round: 1 });
+    } else if (segmentIndex + 1 < this.o.segmentsPerVerse[verseIndex]) {
       this.set({ segmentIndex: segmentIndex + 1 });
     } else if (round < repeatVerse) {
       this.set({ segmentIndex: 0, round: round + 1 });
