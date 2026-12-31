@@ -4,12 +4,12 @@
  */
 import { useEffect, useState } from 'react';
 import { Toggle } from '../components/Bits';
-import { storageUrl } from '../data/supabase';
 import type { TextPackage } from '../data/types';
 import { flattenVerses, readingFor } from '../data/flatten';
-import { align, measureLoudness } from './align';
+import { align } from './align';
 import { AlignmentReview } from './AlignmentReview';
 import { createDraft, deleteText, getText, publish, saveDraft, uploadAudio } from './api';
+import { loudnessOf } from './loudness';
 import {
   addHeadingTimes, checks, counts, MAX_AUDIO_BYTES, parseAlignment, parseSections, slugify, wordingDifferences,
   type Draft, type DraftReciter,
@@ -31,18 +31,6 @@ function audioSeconds(file: File): Promise<number | undefined> {
     audio.onloadedmetadata = () => resolve(audio.duration);
     audio.onerror = () => resolve(undefined);
   });
-}
-
-// The last recording measured, so fitting it again is instant.
-let measured: { path: string; loudness: number[] } | null = null;
-
-async function loudnessOf(path: string) {
-  if (measured?.path !== path) {
-    const response = await fetch(storageUrl(path));
-    if (!response.ok) throw new Error(`Couldn't load the audio (${response.status}).`);
-    measured = { path, loudness: await measureLoudness(await response.blob()) };
-  }
-  return measured.loudness;
 }
 
 const mb = (bytes = 0) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;

@@ -18,7 +18,7 @@
  */
 
 /** Loudness is measured once per frame. */
-const FRAME_SECONDS = 0.01;
+export const FRAME_SECONDS = 0.01;
 const SAMPLE_RATE = 8000; // plenty for finding pauses, and light on memory
 
 export interface AlignSegment {

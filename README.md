@@ -72,6 +72,7 @@ src/
     validate.ts         reading uploaded files + the "Before you publish" checks
     align.ts            automatic alignment: fits the segments between the pauses
     AlignmentReview.tsx listen to each segment and correct its times
+    Waveform.tsx        the recording as a sound wave to zoom into
 
   reminders.ts          daily reminder + streak warning (Android app only)
   styles/brand.css      the Memorise brand tokens: colours and fonts, light and dark
@@ -170,6 +171,9 @@ not recognise words, so **always check the result by ear**:
 2. If a segment plays the wrong line, find its place in the player and press
    *Starts here*, then *Fit again around my changes*: the lines around it follow.
    Times you set or confirmed are never moved.
+3. To be exact, *Zoom in* on the sound wave under the player and click or drag to the
+   spot. The − / + buttons and the arrow keys move 0.05 s, Shift + arrow 0.01 s.
+   Shaded bands show where each segment starts and ends.
 
 Section headings get the speech found between two sections. One the reciter doesn't
 say stays without a time.

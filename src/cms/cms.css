@@ -59,6 +59,12 @@
 .align-actions { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
 .review { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
 .review audio { width: 100%; }
+.wave { margin-top: 8px; }
+.wave canvas { display: block; width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; cursor: crosshair; touch-action: pan-y; }
+.wave input[type='range'] { display: block; width: 100%; margin: 8px 0 0; accent-color: var(--link); }
+.wave-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.wave-tools strong { min-width: 68px; text-align: center; font-variant-numeric: tabular-nums; }
+.wave-zoom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 .review-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .review-tools .btn { margin-left: auto; }
 .review-list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; }
