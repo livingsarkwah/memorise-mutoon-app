@@ -8,6 +8,7 @@ import { flattenVerses, readingFor } from '../data/flatten';
 import { storageUrl } from '../data/supabase';
 import type { TextPackage } from '../data/types';
 import type { Draft, DraftReciter } from './validate';
+import { Waveform } from './Waveform';
 
 export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: {
   reciter: DraftReciter;
@@ -18,6 +19,7 @@ export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: 
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(false);
 
   const timings = reciter.timings ?? [];
@@ -52,6 +54,7 @@ export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: 
     }
     el.currentTime = timings[i][0];
     setPlaying(i);
+    setSelected(i);
     el.play().catch(() => setPlaying(null));
   };
 
@@ -64,6 +67,7 @@ export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: 
   const setTime = (i: number, side: 0 | 1, value: number) => {
     if (!Number.isFinite(value) || value < 0) return;
     const time = Math.round(value * 100) / 100;
+    setSelected(i);
     onChange((r) => {
       const list = [...(r.timings ?? [])];
       const now: [number, number] = [...(list[i] ?? [time, time])];
@@ -85,6 +89,7 @@ export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: 
     <div className="review">
       <div className="review-head">
         <audio ref={audio} controls preload="metadata" src={storageUrl(reciter.audio!)} onPause={() => setPlaying(null)} />
+        <Waveform audio={audio} path={reciter.audio!} timings={timings} selected={selected} />
         <div className="review-tools">
           {unsure.length > 0 && (
             <button className="link-btn" onClick={() => setShowAll(!showAll)}>
@@ -97,7 +102,8 @@ export function AlignmentReview({ reciter, draft, busy, onChange, onFitAgain }: 
         </div>
       </div>
       <p className="muted" style={{ lineHeight: 1.5, margin: '10px 0' }}>
-        If a segment plays the wrong line, find the right place in the player above, press “Starts here”, then fit
+        If a segment plays the wrong line, find the right place in the player above (zoom in
+        and drag across the sound wave to be exact), press “Starts here”, then fit
         again: the lines around it follow. Spoken titles and repeated lines are where this happens most.
       </p>
       <div className="review-list">
