@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Reciter } from '../data/types';
 import { FRAME_SECONDS } from './align';
-import { loudnessOf } from './loudness';
+import { loudnessOf } from './recording';
 
 const HEIGHT = 120;
 const LABELS = 18; // room above the wave for the segment numbers

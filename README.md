@@ -73,6 +73,7 @@ src/
     align.ts            automatic alignment: fits the segments between the pauses
     AlignmentReview.tsx listen to each segment and correct its times
     Waveform.tsx        the recording as a sound wave to zoom into
+    recording.ts        downloads a recording once, to play, draw and align it
 
   reminders.ts          daily reminder + streak warning (Android app only)
   styles/brand.css      the Memorise brand tokens: colours and fonts, light and dark

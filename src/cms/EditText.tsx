@@ -9,7 +9,7 @@ import { flattenVerses, readingFor } from '../data/flatten';
 import { align } from './align';
 import { AlignmentReview } from './AlignmentReview';
 import { createDraft, deleteText, getText, publish, saveDraft, uploadAudio } from './api';
-import { loudnessOf } from './loudness';
+import { loudnessOf } from './recording';
 import {
   addHeadingTimes, checks, counts, MAX_AUDIO_BYTES, parseAlignment, parseSections, slugify, wordingDifferences,
   type Draft, type DraftReciter,
